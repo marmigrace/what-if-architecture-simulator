@@ -4,3 +4,11 @@ __pycache__/
 .pytest_cache/
 .env
 .streamlit/secrets.toml
+
+# Local environment files (commit .env.example only)
+.env.*
+!.env.example
+
+# Personal agent settings
+CLAUDE.local.md
+.claude/settings.local.json

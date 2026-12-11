@@ -1,5 +1,7 @@
 # Multi-Agent “What-If” Architecture Simulator
 
+**Status:** Active. A personal demo; runs offline in demo mode without an API key.
+
 Paste in a 1-page design brief and set three **What-If levers** (availability, data sensitivity, budget). Three specialist agents (**Security**, **FinOps**, **Reliability**) then debate the design over two rounds, and a **Chief Architect** writes up the result. Flip a lever and re-run to see a **Scenario Diff** against the previous run (or any earlier run you pin as the baseline).
 
 ## Quick start
@@ -87,3 +89,11 @@ tests/            pytest suite (no network needed)
 
 - The Chief Architect's LLM schema is `ChiefArchitectOutput`. `SimulationResult` is put together by the orchestrator and adds `specialist_findings`, the verdict floor, telemetry and Round 2 responses.
 - Limits such as 5 findings and 3 responses are enforced in code after parsing, because strict JSON schemas can't express them.
+
+## Contributing
+
+Raise an issue first, then open a pull request that closes it. Agents read [AGENTS.md](AGENTS.md). Report security problems as [SECURITY.md](SECURITY.md) describes.
+
+## Licence
+
+No licence has been chosen yet, so all rights are reserved. Ask the owner before reusing the code.
