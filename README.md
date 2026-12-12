@@ -90,6 +90,8 @@ tests/            pytest suite (no network needed)
 - The Chief Architect's LLM schema is `ChiefArchitectOutput`. `SimulationResult` is put together by the orchestrator and adds `specialist_findings`, the verdict floor, telemetry and Round 2 responses.
 - Limits such as 5 findings and 3 responses are enforced in code after parsing, because strict JSON schemas can't express them.
 
+<p align="center"><img src="assets/readme/obie-and-yuki.png" width="120" alt="Cartoon sticker of two long-haired dachshunds peeking over a laptop that shows a green tick: Yuki, cream with red speckles, on the left and Obie, black and tan, on the right. AI-generated with Gemini."><br><sub>Code review by Yuki (left) and Obie (right). Their approval process is mostly snacks. Illustration AI-generated with Gemini.</sub></p>
+
 ## Contributing
 
 Raise an issue first, then open a pull request that closes it. Agents read [AGENTS.md](AGENTS.md). Report security problems as [SECURITY.md](SECURITY.md) describes.
