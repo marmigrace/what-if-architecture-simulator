@@ -5,11 +5,11 @@
 
 # Multi-Agent “What-If” Architecture Simulator
 
-**Status:** Active. A personal demo; runs offline in demo mode without an API key. It is not a production review tool.
+**Status:** Active. An independent project that runs offline in demo mode, with no API key. It supports a design review and does not replace one.
 
 **Who it is for:** architects and engineers who want to test a design brief against security, cost and reliability guardrails before an architecture review, and who want to see where the agents disagree.
 
-**A demo where three AI agents argue about your design brief, so you hear the objections before the review does.**
+**Three AI agents argue about your design brief, so you hear the objections before the review does.**
 
 Paste in a 1-page design brief and set three **What-If levers** (availability, data sensitivity, budget). Three specialist agents (**Security**, **FinOps**, **Reliability**) then debate the design over two rounds, and a **Chief Architect** writes up the result. Flip a lever and re-run to see a **Scenario Diff** against the previous run (or any earlier run you pin as the baseline).
 
