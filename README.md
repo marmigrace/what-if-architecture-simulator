@@ -1,10 +1,14 @@
 # Multi-Agent “What-If” Architecture Simulator
 
-**Status:** Active. A personal demo; runs offline in demo mode without an API key.
+**Status:** Active. A personal demo; runs offline in demo mode without an API key. It is not a production review tool.
+
+**Who it is for:** architects and engineers who want to test a design brief against security, cost and reliability guardrails before an architecture review, and who want to see where the agents disagree.
 
 Paste in a 1-page design brief and set three **What-If levers** (availability, data sensitivity, budget). Three specialist agents (**Security**, **FinOps**, **Reliability**) then debate the design over two rounds, and a **Chief Architect** writes up the result. Flip a lever and re-run to see a **Scenario Diff** against the previous run (or any earlier run you pin as the baseline).
 
 ## Quick start
+
+Needs Python 3.11 or later. CI tests 3.11 and 3.12.
 
 ```bash
 python3 -m venv .venv
@@ -14,7 +18,7 @@ cp .env.example .env               # optional – without a key the app runs in 
 streamlit run app.py
 ```
 
-Open http://localhost:8501.
+Open http://localhost:8501. With no key set, the sidebar shows demo mode and the whole flow runs offline.
 
 ### LLM configuration (GitHub Models by default)
 
@@ -36,12 +40,15 @@ docker build -t what-if-sim .
 docker run --rm -p 8501:8501 --env-file .env what-if-sim
 ```
 
-### Tests
+### Verify
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q
+pytest -q                          # offline test suite, no network needed
+python3 scripts/check.py           # local Markdown links, then the same tests
 ```
+
+The last line of a passing `pytest -q` run reads `N passed`. `scripts/check.py` ends with `All N checks that ran passed`. The CI workflow also boots the app headless and checks its health endpoint. The Docker image is not run in CI.
 
 ## How a simulation runs
 
@@ -82,20 +89,31 @@ diffing.py        Scenario diff
 report.py         Markdown export
 guardrails/       SEC-01..06, FIN-01..06, REL-01..06 (Azure)
 samples/          Payment Settlement API (flawed) and HR Policy Portal (lean)
+scripts/check.py  Local link check, then the test suite
 tests/            pytest suite (no network needed)
 ```
 
-### Deviations from the original spec
+### Design notes: where the code departs from the original spec
+
+The original spec is not in this repository. These are the known differences:
 
 - The Chief Architect's LLM schema is `ChiefArchitectOutput`. `SimulationResult` is put together by the orchestrator and adds `specialist_findings`, the verdict floor, telemetry and Round 2 responses.
 - Limits such as 5 findings and 3 responses are enforced in code after parsing, because strict JSON schemas can't express them.
 
 <p align="center"><img src="assets/readme/obie-and-yuki.png" width="120" alt="Cartoon sticker of two long-haired dachshunds peeking over a laptop that shows a green tick: Yuki, cream with red speckles, on the left and Obie, black and tan, on the right. AI-generated with Gemini."><br><sub>Code review by Yuki (left) and Obie (right). Their approval process is mostly snacks. Illustration AI-generated with Gemini.</sub></p>
 
+## Limits
+
+- The agents are prompted language models. Their findings can be wrong or incomplete. A grounding check only confirms that a cited rule ID exists in the guardrail file. It does not check that the finding is correct.
+- The guardrail files are this project's own starting rules, written for Azure-style designs. They are not an approved standard. Replace them with your own through **Custom guardrails**.
+- Demo mode uses keyword and lever rules. Its output shows the flow, not the quality of a live model.
+- There is no login, no database and no saved history. Run history lives in the browser session, and a refresh clears it. Download the Markdown or JSON report to keep a result.
+- Nothing has been validated against a real architecture review board.
+
 ## Contributing
 
-Raise an issue first, then open a pull request that closes it. Agents read [AGENTS.md](AGENTS.md). Report security problems as [SECURITY.md](SECURITY.md) describes.
+Raise an issue first, then open a pull request that closes it. Run `python3 scripts/check.py` before you push. Agents read [AGENTS.md](AGENTS.md). Report security problems as [SECURITY.md](SECURITY.md) describes.
 
 ## Licence
 
-No licence has been chosen yet, so all rights are reserved. Ask the owner before reusing the code.
+No licence file is in this repository, so GitHub shows no licence and all rights are reserved. Ask the owner before reusing the code.
