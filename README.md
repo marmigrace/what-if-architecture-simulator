@@ -1,10 +1,42 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/what-if-architecture-simulator-dark.svg">
+  <img src="assets/readme/what-if-architecture-simulator.svg" width="100%" alt="What-If Architecture Simulator: Security, FinOps and Reliability reviewers argue over a design brief, a Chief Architect writes the verdict, and a person decides. Each finding cites a rule ID that exists in the guardrail file.">
+</picture>
+
 # Multi-Agent “What-If” Architecture Simulator
 
 **Status:** Active. A personal demo; runs offline in demo mode without an API key. It is not a production review tool.
 
 **Who it is for:** architects and engineers who want to test a design brief against security, cost and reliability guardrails before an architecture review, and who want to see where the agents disagree.
 
+**A demo where three AI agents argue about your design brief, so you hear the objections before the review does.**
+
 Paste in a 1-page design brief and set three **What-If levers** (availability, data sensitivity, budget). Three specialist agents (**Security**, **FinOps**, **Reliability**) then debate the design over two rounds, and a **Chief Architect** writes up the result. Flip a lever and re-run to see a **Scenario Diff** against the previous run (or any earlier run you pin as the baseline).
+
+[The story](#the-story-a-terrible-brief-meets-three-reviewers) · [Quick start](#quick-start) · [How a simulation runs](#how-a-simulation-runs) · [Scenario Diff](#scenario-diff) · [Project layout](#project-layout) · [Limits](#limits)
+
+## The story: a terrible brief meets three reviewers
+
+The bundled sample, [`samples/brief_payment_api.md`](samples/brief_payment_api.md), is a design brief written to be bad. It puts a payment API on its public hostname with no gateway. It runs the database in a single zone with a public endpoint. It commits the partner's webhook signing secret to the repo "so deployments are simple". Its one strength is that it fits on a page.
+
+Here is what a demo-mode run made of it, with no API key, on the default levers (High availability, Regulated / Financial, Lean / MVP). This is a real, unedited capture.
+
+<img src="assets/readme/demo-verdict.png" width="100%" alt="Screenshot of the app in demo mode after running the Payment Settlement API sample. A red banner reads Needs Major Revision - Unresolved Clashes. Counts below it: 3 Blocker, 7 High, 4 Medium, 0 Low and 5 Clashes, then the start of the executive summary and top trade-offs.">
+
+The three reviewers raised 14 findings. These are word for word from that run:
+
+| Reviewer | Severity | Rule | Finding |
+|---|---|---|---|
+| Security | Blocker | `SEC-03` | "Secrets (partner API key / webhook secret / SQL password) are hardcoded in configuration committed to source control." |
+| Security | Blocker | `SEC-01` | "Data path is reachable from the public internet (public endpoint / public hostname) while handling sensitive data." |
+| Reliability | High | `REL-04` | "Partner webhook is processed synchronously with no retries, idempotency or circuit breaker." |
+| FinOps | High | `FIN-05` | "Premium / Business Critical database tier chosen without a load model." |
+
+The reviewers also clashed five times, mostly over cost. For example, FinOps questions the Premium database tier, and Security wants to keep auditing and customer-managed keys. The Chief Architect's verdict was **Needs Major Revision - Unresolved Clashes**. Three Blockers force that floor. The last open decision question went to a person: "Who owns remediation of the 3 blocker(s), and by which date before ARB?"
+
+That is the idea. The tool does not approve anything. It lists the objections early, so the human has an argument to settle instead of a surprise.
+
+**Demo mode is not a model.** The run above used keyword and lever rules in `demo.py`, not a language model. It matches words in the brief, so it finds what the rules were written to find. It shows the flow, not the quality of a live model.
 
 ## Quick start
 
@@ -14,11 +46,13 @@ Needs Python 3.11 or later. CI tests 3.11 and 3.12.
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env               # optional – without a key the app runs in demo mode
+cp .env.example .env               # optional; without a key the app runs in demo mode
 streamlit run app.py
 ```
 
 Open http://localhost:8501. With no key set, the sidebar shows demo mode and the whole flow runs offline.
+
+The sample brief and default levers are already loaded. Click **Run Architecture Simulation** to repeat the run above.
 
 ### LLM configuration (GitHub Models by default)
 
@@ -31,14 +65,16 @@ Open http://localhost:8501. With no key set, the sidebar shows demo mode and the
 
 If neither `OPENAI_API_KEY` nor `GITHUB_TOKEN` is set, the app runs in **demo mode**. Demo mode uses offline keyword and lever rules (`demo.py`), so the whole UI and diff flow work without network access. When a key is set, a sidebar toggle can force demo mode.
 
-> **Heads-up:** many shells, Codespaces and CI runners already export `GITHUB_TOKEN`, so the app may start in live mode without you noticing. The sidebar shows the active model and endpoint. If `models.github.ai` isn't reachable, use **Force demo mode**.
+> **Heads-up:** many shells, Codespaces and CI runners already export `GITHUB_TOKEN`, so the app may start in live mode without you noticing. The sidebar shows the active model and endpoint. If `models.github.ai` isn't reachable, use **Force demo mode**. To start in demo mode for certain, run `env -u OPENAI_API_KEY -u GITHUB_TOKEN streamlit run app.py`.
 
 ### Docker
 
 ```bash
 docker build -t what-if-sim .
-docker run --rm -p 8501:8501 --env-file .env what-if-sim
+docker run --rm -p 8501:8501 what-if-sim
 ```
+
+That runs in demo mode. For a live model, create `.env` as above and add `--env-file .env` before the image name.
 
 ### Verify
 
@@ -100,7 +136,11 @@ The original spec is not in this repository. These are the known differences:
 - The Chief Architect's LLM schema is `ChiefArchitectOutput`. `SimulationResult` is put together by the orchestrator and adds `specialist_findings`, the verdict floor, telemetry and Round 2 responses.
 - Limits such as 5 findings and 3 responses are enforced in code after parsing, because strict JSON schemas can't express them.
 
-<p align="center"><img src="assets/readme/obie-and-yuki.png" width="120" alt="Cartoon sticker of two long-haired dachshunds peeking over a laptop that shows a green tick: Yuki, cream with red speckles, on the left and Obie, black and tan, on the right. AI-generated with Gemini."><br><sub>Code review by Yuki (left) and Obie (right). Their approval process is mostly snacks. Illustration AI-generated with Gemini.</sub></p>
+<p align="center"><img src="assets/readme/obie-and-yuki.png" width="120" alt="Cartoon sticker of two long-haired dachshunds peeking over a laptop that shows a green tick: Yuki, cream with red speckles, on the left and Obie, black and tan, on the right. AI-generated with Gemini."><br><sub>Yuki (left) and Obie (right), reaching a verdict. Obie wants it minuted. Illustration AI-generated with Gemini.</sub></p>
+
+## AI disclosure
+
+This README and its two hero images were drafted with AI assistance (Claude). The dachshund sticker is AI-generated with Gemini. The screenshot is an unedited capture of a real demo-mode run.
 
 ## Limits
 
