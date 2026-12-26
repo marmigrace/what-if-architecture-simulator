@@ -13,7 +13,15 @@
 
 Paste in a 1-page design brief and set three **What-If levers** (availability, data sensitivity, budget). Three specialist agents (**Security**, **FinOps**, **Reliability**) then debate the design over two rounds, and a **Chief Architect** writes up the result. Flip a lever and re-run to see a **Scenario Diff** against the previous run (or any earlier run you pin as the baseline).
 
-[The story](#the-story-a-terrible-brief-meets-three-reviewers) · [Quick start](#quick-start) · [How a simulation runs](#how-a-simulation-runs) · [Scenario Diff](#scenario-diff) · [Project layout](#project-layout) · [Limits](#limits)
+[Why I built this](#why-i-built-this) · [The story](#the-story-a-terrible-brief-meets-three-reviewers) · [Quick start](#quick-start) · [How a simulation runs](#how-a-simulation-runs) · [Scenario Diff](#scenario-diff) · [Project layout](#project-layout) · [Limits](#limits)
+
+## Why I built this
+
+Six months into my first integration job, I was discussing the design with the architects. I learned that a good objection is worth most before anything is built, and least the week after go-live.
+
+This tool raises the awkward questions early, while changing your mind is still cheap.
+
+**What it shows:** architecture review, trade-offs between security, cost and reliability, and AI with rules around it.
 
 ## The story: a terrible brief meets three reviewers
 
